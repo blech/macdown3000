@@ -265,6 +265,7 @@ static NSString * const kMPDefaultHtmlStyleName = @"GitHub2";
 @dynamic htmlDetectFrontMatter;
 @dynamic htmlTaskList;
 @dynamic htmlHideHorizontalRules;
+@dynamic documentPathBarVisible;
 @dynamic htmlHardWrap;
 @dynamic htmlMathJax;
 @dynamic htmlMathJaxInlineDollar;
@@ -455,6 +456,8 @@ static NSString * const kMPDefaultHtmlStyleName = @"GitHub2";
         self.editorAutoSave = YES;
     if (![defaults objectForKey:@"htmlHideHorizontalRules"])
         self.htmlHideHorizontalRules = NO;
+    if (![defaults objectForKey:@"documentPathBarVisible"])
+        self.documentPathBarVisible = YES;
 
     // Defensive default for document zoom level. Migration v6 also handles
     // this, but this branch protects against any path that bypasses the

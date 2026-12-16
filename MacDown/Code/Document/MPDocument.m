@@ -1071,10 +1071,25 @@ static BOOL MPScanFenceMarker(NSString *line, unichar *outChar, NSUInteger *outL
         return;
     NSURL *url = self.fileURL;
     BOOL hasFile = url.isFileURL;
+    BOOL show = hasFile && self.preferences.documentPathBarVisible;
     self.pathControl.URL = hasFile ? url : nil;
     self.pathControl.toolTip = hasFile ? url.path : nil;
-    self.pathBar.hidden = !hasFile;
-    self.pathBarHeight.constant = hasFile ? kMPPathBarHeight : 0.0;
+    self.pathBar.hidden = !show;
+    self.pathBarHeight.constant = show ? kMPPathBarHeight : 0.0;
+}
+
+// View > Show/Hide Path Bar. The setting is app-wide, so every open document
+// follows it.
+- (IBAction)togglePathBar:(id)sender
+{
+    self.preferences.documentPathBarVisible =
+        !self.preferences.documentPathBarVisible;
+    for (NSDocument *document in
+         [NSDocumentController sharedDocumentController].documents)
+    {
+        if ([document isKindOfClass:[MPDocument class]])
+            [(MPDocument *)document updateDocumentPathBar];
+    }
 }
 
 // Double-clicking a path component reveals it in Finder.
@@ -1762,6 +1777,15 @@ static BOOL MPScanFenceMarker(NSString *line, unichar *outChar, NSUInteger *outL
                               @"Toggle reveal toolbar") :
             NSLocalizedString(@"Show Toolbar",
                               @"Toggle reveal toolbar");
+    }
+    else if (action == @selector(togglePathBar:))
+    {
+        NSMenuItem *it = ((NSMenuItem *)item);
+        it.title = self.preferences.documentPathBarVisible ?
+            NSLocalizedString(@"Hide Path Bar",
+                              @"Toggle reveal document path bar") :
+            NSLocalizedString(@"Show Path Bar",
+                              @"Toggle reveal document path bar");
     }
     else if (action == @selector(togglePreviewPane:))
     {

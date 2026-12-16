@@ -66,6 +66,7 @@ extern NSString * const MPDidDetectFreshInstallationNotification;
 @property (assign) BOOL htmlDetectFrontMatter;
 @property (assign) BOOL htmlTaskList;
 @property (assign) BOOL htmlHideHorizontalRules;
+@property (assign) BOOL documentPathBarVisible;
 @property (assign) BOOL htmlHardWrap;
 @property (assign) BOOL htmlMathJax;
 @property (assign) BOOL htmlMathJaxInlineDollar;

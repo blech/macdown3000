@@ -430,6 +430,11 @@
                                     <action selector="toggleToolbar:" target="-1" id="Crk-Yu-una"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Show Path Bar" id="pBr-01-Shw">
+                                <connections>
+                                    <action selector="togglePathBar:" target="-1" id="pBr-01-Act"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="QMZ-Ld-Nza"/>
                             <menuItem title="Zoom In" keyEquivalent="+" id="zIn-01-ABC">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>

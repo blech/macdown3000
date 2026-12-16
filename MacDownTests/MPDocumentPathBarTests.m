@@ -10,6 +10,7 @@
 #import "MPDocument.h"
 #import "MPDocumentSplitView.h"
 #import "MPDocumentWindowTestSupport.h"
+#import "MPPreferences.h"
 
 @interface MPDocument (PathBarTesting)
 @property (weak) MPDocumentSplitView *splitView;
@@ -18,10 +19,12 @@
 @property (nonatomic, strong) NSPathControl *pathControl;
 @property (readonly) BOOL isSidebarVisible;
 - (IBAction)toggleFolderSidebar:(id)sender;
+- (IBAction)togglePathBar:(id)sender;
 @end
 
 @interface MPDocumentPathBarTests : XCTestCase
 @property (strong) NSURL *dir;
+@property (assign) BOOL savedPathBarVisible;
 @end
 
 @implementation MPDocumentPathBarTests
@@ -29,6 +32,9 @@
 - (void)setUp
 {
     [super setUp];
+    self.savedPathBarVisible =
+        [MPPreferences sharedInstance].documentPathBarVisible;
+    [MPPreferences sharedInstance].documentPathBarVisible = YES;
     NSString *unique = [NSProcessInfo processInfo].globallyUniqueString;
     self.dir = [[NSURL fileURLWithPath:NSTemporaryDirectory()]
                 URLByAppendingPathComponent:unique isDirectory:YES];
@@ -41,6 +47,8 @@
 
 - (void)tearDown
 {
+    [MPPreferences sharedInstance].documentPathBarVisible =
+        self.savedPathBarVisible;
     [[NSFileManager defaultManager] removeItemAtURL:self.dir error:NULL];
     self.dir = nil;
     [super tearDown];
@@ -125,6 +133,47 @@
     [self saveDocument:doc toURL:second];
     [self assertDocument:doc showsURL:second below:doc.splitView];
     [doc close];
+}
+
+- (void)testTogglePathBarAppliesToEveryOpenDocument
+{
+    NSDocumentController *controller =
+        [NSDocumentController sharedDocumentController];
+    NSMutableArray<MPDocument *> *docs = [NSMutableArray array];
+    NSMutableArray<NSURL *> *urls = [NSMutableArray array];
+    for (NSString *name in @[@"one.md", @"two.md"])
+    {
+        NSURL *url = [self writeFileNamed:name];
+        MPDocument *doc = [[MPDocument alloc]
+            initWithContentsOfURL:url ofType:@"net.daringfireball.markdown"
+                            error:NULL];
+        XCTAssertNotNil(MPLoadDocumentWindow(doc));
+        [controller addDocument:doc];
+        [docs addObject:doc];
+        [urls addObject:url];
+    }
+
+    [docs[0] togglePathBar:nil];
+    XCTAssertFalse([MPPreferences sharedInstance].documentPathBarVisible);
+    for (MPDocument *doc in docs)
+    {
+        [doc.windowControllers.firstObject.window.contentView
+            layoutSubtreeIfNeeded];
+        XCTAssertTrue(doc.pathBar.hidden);
+        XCTAssertEqual(NSHeight(doc.pathBar.frame), 0.0);
+        XCTAssertEqual(NSMinY(doc.splitView.frame), 0.0);
+    }
+
+    [docs[0] togglePathBar:nil];
+    XCTAssertTrue([MPPreferences sharedInstance].documentPathBarVisible);
+    for (NSUInteger i = 0; i < docs.count; i++)
+        [self assertDocument:docs[i] showsURL:urls[i] below:docs[i].splitView];
+
+    for (MPDocument *doc in docs)
+    {
+        [doc close];
+        [controller removeDocument:doc];
+    }
 }
 
 - (void)testWorkspaceDocumentPlacesBarBelowSidebarSplitView
